@@ -1,0 +1,1 @@
+No extraction: this checks that the watcher can push.
