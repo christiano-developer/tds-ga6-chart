@@ -1,0 +1,19 @@
+1. Open <chart-url> in headless Chromium (Playwright).
+2. The inline module script holds {type:"line", points:[{label, bucket, image}]} for 12 dates (D01-D12, all visible; no range control on the page).
+   Each point's exact revenue is only shown as a PNG data-URI (pixel digits) in the tooltip; "bucket" is a coarse height (~value/5000), used only as a sanity check.
+3. Run in the page to enlarge all tooltip images, then screenshot and read the digits:
+
+() => {
+  const imgs=[...document.querySelectorAll('script')].map(s=>s.textContent).join('')
+    .match(/data:image\/png;base64,[A-Za-z0-9+\/=]+/g);
+  const d=document.createElement('div'); d.id='big';
+  d.style.cssText='position:fixed;top:0;left:0;background:#fff;z-index:9999;padding:10px';
+  imgs.forEach((src,i)=>{const r=document.createElement('div');
+    r.style.cssText='font:20px sans-serif;color:#000;display:flex;align-items:center;gap:10px';
+    r.textContent='D'+String(i+1).padStart(2,'0');
+    const im=new Image(); im.src=src; im.style.cssText='width:384px;height:132px;image-rendering:pixelated';
+    r.append(im); d.append(r)});
+  document.body.append(d); return imgs.length;
+}
+
+4. Read the 5-digit numbers from the screenshot (0 has a diagonal pixel, 8 has a full middle bar) and check each against bucket*5000.
